@@ -14,6 +14,11 @@ func NewStateStore() *StateStore { return &StateStore{m: make(map[string]model.R
 func (s *StateStore) Update(next model.ReleaseState) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Reject a stale callback from an earlier attempt so it cannot roll the
+	// state back to an older version.
+	if cur, ok := s.m[next.Key]; ok && next.Version < cur.Version {
+		return false
+	}
 	s.m[next.Key] = next
 	return true
 }
