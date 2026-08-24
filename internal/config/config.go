@@ -8,10 +8,7 @@ type Config struct {
 }
 
 func Load(labels map[string]string) Config {
-	out := Config{MaxPageSize: 100}
-	if len(labels) > 0 {
-		out.RequiredLabels = make(map[string]string, len(labels))
-	}
+	out := Config{MaxPageSize: 100, RequiredLabels: make(map[string]string)}
 	for key, value := range labels {
 		out.RequiredLabels[key] = value
 	}

@@ -6,10 +6,6 @@ type Validator interface{ Validate(map[string]string) error }
 type Required struct{ labels map[string]string }
 
 func NewRequired(labels map[string]string) Validator {
-	if len(labels) == 0 {
-		var required *Required
-		return required
-	}
 	copyLabels := make(map[string]string, len(labels))
 	for key, value := range labels {
 		copyLabels[key] = value
