@@ -14,12 +14,17 @@ type ApplyService struct {
 
 func (s *ApplyService) Apply(key string) error {
 	for attempt := 0; attempt < 2; attempt++ {
-		s.Events = append(s.Events, "applied:"+key)
-		s.Audit = append(s.Audit, "succeeded:"+key)
 		err := s.Client.Apply()
 		if err == nil {
 			s.Tx.Add(key)
-			return s.Tx.Finish(nil)
+			// 成功事件与审计只能在事务提交完成后再记录，
+			// 否则重试或规则拒绝时会提前留下成功痕迹。
+			if finishErr := s.Tx.Finish(nil); finishErr != nil {
+				return finishErr
+			}
+			s.Events = append(s.Events, "applied:"+key)
+			s.Audit = append(s.Audit, "succeeded:"+key)
+			return nil
 		}
 		if !adapter.IsTemporary(err) {
 			return s.Tx.Finish(err)
