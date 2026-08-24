@@ -15,7 +15,10 @@ type RejectedError struct{ Reason string }
 
 func (e *RejectedError) Error() string { return "release rejected: " + e.Reason }
 
-func IsTemporary(err error) bool { return err != nil }
+func IsTemporary(err error) bool {
+	var t *TemporaryError
+	return errors.As(err, &t)
+}
 
 type ScriptedClient struct {
 	Results []error
@@ -26,10 +29,7 @@ func (c *ScriptedClient) Apply() error {
 	i := c.Calls
 	c.Calls++
 	if i < len(c.Results) {
-		if c.Results[i] == nil {
-			return nil
-		}
-		return errors.New(c.Results[i].Error())
+		return c.Results[i]
 	}
 	return nil
 }
